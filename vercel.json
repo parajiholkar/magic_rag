@@ -1,22 +1,26 @@
 {
-  "version": 2,
-  "builds": [
-    {
-      "src": "package.json",
-      "use": "@vercel/static-build",
-      "config": {
-        "distDir": "frontend_rag/dist"
-      }
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "backend_rag": {
+      "root": "backend_rag",
+      "framework": "express",
+      "entrypoint": "server.js"
     },
-    {
-      "src": "backend_rag/server.js",
-      "use": "@vercel/node"
+    "frontend_rag": {
+      "root": "frontend_rag",
+      "framework": "vite",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "backend_rag",
+          "format": "url",
+          "env": "RAG_BACKEND_URL"
+        }
+      ]
     }
-  ],
-  "routes": [
-    { "src": "/api/(.*)", "dest": "backend_rag/server.js" },
-    { "src": "/health", "dest": "backend_rag/server.js" },
-    { "handle": "filesystem" },
-    { "src": "/(.*)", "dest": "/index.html" }
+  },
+  "rewrites": [
+    { "source": "/health", "destination": { "service": "frontend_rag", "path": "/api/health" } },
+    { "source": "/(.*)", "destination": { "service": "frontend_rag" } }
   ]
 }

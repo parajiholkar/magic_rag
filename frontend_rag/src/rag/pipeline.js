@@ -1,5 +1,5 @@
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const API_BASE = import.meta.env.DEV ? "http://localhost:3000/api" : "/api";
+const API_BASE = import.meta.env.RAG_BACKEND_URL ? "http://localhost:3000/api" : "/api";
 
 async function toDataUrl(file) {
   return new Promise((resolve, reject) => {
