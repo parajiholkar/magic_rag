@@ -11,13 +11,13 @@ export default function Sidebar({ docs, activeId, progress, onSelect, onUpload, 
   const inputRef = useRef(null);
   const [over, setOver] = useState(false);
 
-  const pick = (file) => file && onUpload(file);
+  const pick = (file) => file && !progress && onUpload(file);
 
   return (
     <aside className="sidebar">
-      <div className="brand">
-        <span className="brand-mark" aria-hidden />
-        <span className="brand-name">Magic RAG</span>
+      <div className="panel-title">
+        <h2>Documents</h2>
+        <span className="count" aria-label={`${docs.length} documents`}>{docs.length}</span>
       </div>
 
       <div
@@ -26,10 +26,10 @@ export default function Sidebar({ docs, activeId, progress, onSelect, onUpload, 
         onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); pick(e.dataTransfer.files[0]); }}
       >
+        <span className="upload-icon" aria-hidden="true">↑</span>
         <p className="drop-title">Drop a PDF here</p>
-        <p className="drop-sub">or</p>
         <button className="btn" onClick={() => inputRef.current.click()} disabled={!!progress}>
-          Choose file
+          {progress ? "Indexing…" : "Choose PDF"}
         </button>
         <input
           ref={inputRef}
@@ -52,10 +52,11 @@ export default function Sidebar({ docs, activeId, progress, onSelect, onUpload, 
       )}
 
       <div className="doc-list">
-        {docs.length > 0 && <h2 className="side-heading">Library</h2>}
+        <h3 className="side-heading">Library</h3>
+        {docs.length === 0 && <p className="muted small">Your uploaded PDFs will appear here.</p>}
         {docs.map((d) => (
           <div key={d.id} className={`doc ${d.id === activeId ? "active" : ""}`}>
-            <button className="doc-main" onClick={() => onSelect(d.id)}>
+            <button className="doc-main" aria-pressed={d.id === activeId} onClick={() => onSelect(d.id)}>
               <FileIcon />
               <span className="doc-text">
                 <span className="truncate doc-name">{d.name}</span>
