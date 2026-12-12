@@ -12,6 +12,8 @@ app.get("/", (req, res) => {
   res.status(200).json({ status: 200, message: "Welcome to my API!" });
 });
 
+app.get("/health", (_req, res) => res.json({ status: "ok" }));
+
 app.use("/api", router);
 
 export default app;

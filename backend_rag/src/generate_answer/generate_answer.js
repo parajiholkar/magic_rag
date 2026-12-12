@@ -60,6 +60,7 @@ export default class GenerateAnswer {
 
             const response = await client.chat.completions.create({
                 model: process.env.GOOGLE_GEMINI_MINI_MODEL,
+                // model: process.env.GOOGLE_GEMINI_MODEL,
                 messages,
                 response_format: { type: "json_object" },
             });

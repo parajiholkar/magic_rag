@@ -1,0 +1,10 @@
+{
+  "name": "magic-rag",
+  "private": true,
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "vercel-build": "npm ci --prefix frontend_rag && npm run build --prefix frontend_rag"
+  }
+}
