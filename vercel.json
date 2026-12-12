@@ -8,19 +8,12 @@
     },
     "frontend_rag": {
       "root": "frontend_rag",
-      "framework": "vite",
-      "bindings": [
-        {
-          "type": "service",
-          "service": "backend_rag",
-          "format": "url",
-          "env": "RAG_BACKEND_URL"
-        }
-      ]
+      "framework": "vite"
     }
   },
   "rewrites": [
-    { "source": "/health", "destination": { "service": "frontend_rag", "path": "/api/health" } },
+    { "source": "/api/(.*)", "destination": { "service": "backend_rag" } },
+    { "source": "/health", "destination": { "service": "backend_rag" } },
     { "source": "/(.*)", "destination": { "service": "frontend_rag" } }
   ]
 }
