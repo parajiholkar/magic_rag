@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import heroIllustration from "../assets/rag-pipeline-hero.png";
 import "./home.css";
 
 const repository = "https://github.com/parajiholkar/magic_rag";
@@ -104,16 +105,27 @@ export default function Home() {
 
       <main>
         <div className="landing-hero">
-          <h1>Ask your documents.<br /><span>Find the evidence.</span></h1>
-          <p>Magic RAG combines keyword and semantic search to find relevant passages and ground AI answers in your documents.</p>
-          <div className="landing-actions">
-            <a className="landing-btn landing-primary" href="#workspace">
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-                <path d="M5 3L16 10 5 17Z" />
-              </svg>
-              Try the demo
-            </a>
-            <a className="landing-btn" href="#pipeline">How it works</a>
+          <div className="landing-hero-copy">
+            <h1>Ask your PDFs.<br /><span>See the evidence.</span></h1>
+            <p>Upload a PDF and ask a question. Magic RAG searches for relevant passages and shows the pages behind each answer.</p>
+            <div className="landing-actions">
+              <a className="landing-btn landing-primary" href="#workspace">
+                Try the demo
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+                  <path d="m7 4 6 6-6 6" />
+                </svg>
+              </a>
+              <a className="landing-btn" href="#pipeline">See how it works</a>
+            </div>
+          </div>
+          <div className="landing-hero-visual">
+            <img
+              src={heroIllustration}
+              alt="Six-stage RAG diagram showing PDF chunking, indexing, keyword and vector search, rank fusion, reranking, and answer generation."
+              width={1798}
+              height={875}
+              decoding="async"
+            />
           </div>
         </div>
 
@@ -145,6 +157,15 @@ export default function Home() {
 
         <section id="pipeline" aria-labelledby="pipeline-title">
           <h2 id="pipeline-title">How Magic RAG works</h2>
+          <img
+            className="pipeline-illustration"
+            src={heroIllustration}
+            alt="PDFs are indexed, searched by keywords and meaning, ranked as evidence, and used to generate an answer with citations."
+            width={2172}
+            height={724}
+            loading="lazy"
+            decoding="async"
+          />
           {steps.map(([title, description], index) => (
             <details key={title} open={index === 0 || undefined}>
               <summary>{title}</summary>
