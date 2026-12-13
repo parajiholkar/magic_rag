@@ -136,7 +136,7 @@ export default class GenerateAnswer {
                     return {
                         page: doc.metadata.loc.pageNumber,
                         text: doc.pageContent,
-                        score: Number(doc.rrfScore.toFixed(3))
+                        score: Number(doc.hybrid_score.toFixed(3))
                     };
                 }),
             });

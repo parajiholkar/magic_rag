@@ -3,8 +3,15 @@ import { PDFLoader } from "@langchain/community/document_loaders/fs/pdf";
 import { GoogleGenerativeAIEmbeddings } from "@langchain/google-genai";
 import { QdrantVectorStore } from "@langchain/qdrant";
 import dotenv from "dotenv";
+import { SupabaseVectorStore } from "@langchain/community/vectorstores/supabase";
+import { createClient } from "@supabase/supabase-js";
 
 dotenv.config();
+
+const client = createClient(
+    process.env.SUPABASE_URL,
+    process.env.SUPABASE_SERVICE_ROLE_KEY
+);
 
 export default class Pipeline {
     static getPdfBuffer(req) {
@@ -70,12 +77,41 @@ export default class Pipeline {
                 apiKey: process.env.GOOGLE_API_KEY,
             });
 
-            const vectorStore = await QdrantVectorStore.fromExistingCollection(embeddings, {
-                url: process.env.QDRANT_URL,
-                collectionName: fileName,
-            });
+            const vectorStore = new SupabaseVectorStore(embeddings,
+                {
+                    client: client,
+                    tableName: "documents",
+                    queryName: "hybrid_search"
+                });
 
-            await vectorStore.addDocuments(splitDocs);
+
+            const taggedChunks = splitDocs.map((item) => ({
+                ...item,
+                metadata: { ...item.metadata, sourceFile: fileName }
+            }));
+
+            const chunks = taggedChunks.filter((chunk) => chunk.pageContent?.trim());
+
+            if (chunks.length === 0) {
+                throw new Error("No readable text was found in this PDF.");
+            }
+
+            const vectors = [];
+
+            for (const [index, chunk] of chunks.entries()) {
+                const vector = await embeddings.embedQuery(chunk.pageContent);
+
+                if (vector.length !== 3072 || !vector.every(Number.isFinite)) {
+                    throw new Error(
+                        `Invalid embedding for chunk ${index + 1}: ` +
+                        `expected 3072 finite numbers, received ${vector.length} values.`
+                    );
+                }
+
+                vectors.push(vector);
+            }
+
+            await vectorStore.addVectors(vectors, chunks);
 
             return res.status(200).json({
                 status: 200,

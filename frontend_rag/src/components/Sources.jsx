@@ -21,9 +21,8 @@ export default function Sources({ sources, citation, visible }) {
           <div key={i} ref={i === focusedIndex ? focused : null} tabIndex={i === focusedIndex ? -1 : undefined} className={`src ${citation && s.page === citation.page ? "focus" : ""}`}>
             <div className="src-top">
               <strong>Page {s.page}</strong>
-              <span className="muted small">{Math.round(s.score * 100)}% match</span>
+              <span className="muted small">{s.score} score</span>
             </div>
-            <div className="bar thin"><i style={{ width: `${s.score * 100}%` }} /></div>
             <p>{s.text}</p>
           </div>
         ))
