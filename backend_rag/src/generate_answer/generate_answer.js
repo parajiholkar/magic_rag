@@ -1,4 +1,7 @@
 import OpenAI from "openai";
+import { randomUUID } from "node:crypto";
+import { performance } from "node:perf_hooks";
+import { logAnswerTiming, timeAnswerStage } from "./answerTiming.js";
 import dotenv from "dotenv";
 import { json } from "express";
 import getSimilarityResults from "./retrieval.js";
@@ -9,12 +12,14 @@ dotenv.config();
 export default class GenerateAnswer {
 
     static async getAnswer(req, res) {
+        const requestId = randomUUID();
+        const start = performance.now();
+        logAnswerTiming(requestId, "total", "started");
 
         try {
 
             const query = req.body.query;
             const fileName = req.body.fileName;
-            console.log('query', query);
 
             if (!query || !fileName) {
                 return res.status(400).json({
@@ -58,22 +63,21 @@ export default class GenerateAnswer {
                 },
             ];
 
-            const response = await client.chat.completions.create({
+            const response = await timeAnswerStage(requestId, "query_expansion", () => client.chat.completions.create({
                 model: process.env.GOOGLE_GEMINI_MINI_MODEL,
                 // model: process.env.GOOGLE_GEMINI_MODEL,
                 messages,
                 response_format: { type: "json_object" },
-            });
+            }));
 
             const rawContent = response.choices[0].message.content;
             const parsed = JSON.parse(rawContent);
             const queries = Array.isArray(parsed.queries) ? parsed.queries : [];
 
-            console.log('queries', queries);
 
 
             const nestedResults = await Promise.all(
-                queries.map((q) => getSimilarityResults(q, fileName))
+                queries.map((q, index) => getSimilarityResults(q, fileName, { requestId, queryIndex: index + 1 }))
             );
 
             const rankings = reciprocalRankFusion(nestedResults);
@@ -124,10 +128,10 @@ export default class GenerateAnswer {
                 },
             ];
 
-            const responseFinal = await client.chat.completions.create({
+            const responseFinal = await timeAnswerStage(requestId, "final_answer_generation", () => client.chat.completions.create({
                 model: process.env.GOOGLE_GEMINI_MODEL,
                 messages: messagesForGeneration,
-            });
+            }));
 
             return res.status(200).json({
                 status: 200,
@@ -142,12 +146,15 @@ export default class GenerateAnswer {
             });
 
         } catch (error) {
-            console.error('Error Generating Answer:', error);
+            console.error('Error Generating Answer:', { requestId, error });
             return res.status(500).json({
                 status: 500,
                 message: 'Error Generating Answer',
                 error: error.message,
             });
+        } finally {
+            const status = res.statusCode < 400 ? "completed" : "failed";
+            logAnswerTiming(requestId, "total", status, Math.round(performance.now() - start));
         }
 
     }
